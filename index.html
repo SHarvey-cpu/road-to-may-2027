@@ -384,6 +384,16 @@
   .help-body ol, .help-body ul { padding-left: 22px; }
   .help-body li { margin: 3px 0; }
 
+  #picker { max-width: 520px; max-height: 90vh; }
+  .pick-row { display: flex !important; align-items: center; gap: 10px; padding: 10px 12px; margin: 6px 0 !important; border: 2px solid #d5dbec; border-radius: 12px; cursor: pointer; font-weight: 600 !important; font-size: 1rem !important; }
+  .pick-row:has(input:checked) { border-color: var(--blue); background: #eaf0ff; }
+  .pick-row input { width: 20px; height: 20px; accent-color: var(--blue); }
+  .pick-row span { flex: 1; }
+  .pick-row small { color: var(--muted); font-weight: 400; }
+  .pick-links { display: flex; gap: 8px; flex-wrap: wrap; margin: -4px 0 12px; }
+  .pick-links button { background: none; border: 1px dashed var(--blue); color: var(--blue); border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 0.85rem; cursor: pointer; }
+  .pick-links button:hover { background: #eaf0ff; }
+
   /* ===== Mock exams ===== */
   .mock-card { border-top-color: var(--gold); }
   .mock-card h3 small { font-weight: 600; color: var(--muted); font-size: 0.8rem; }
@@ -510,6 +520,7 @@
           <option value="30">Full: 30 questions, 30 min</option>
         </select>
       </div>
+      <div class="pick-links" id="pickLinks"></div>
       <table>
         <thead><tr><th>Subject</th><th class="num">Mocks sat</th><th class="num">Best</th><th class="num">Latest</th></tr></thead>
         <tbody id="mockTable"></tbody>
@@ -603,6 +614,18 @@
   <div class="dlg-actions"><button class="btn primary" id="closeHelp">Let's go!</button></div>
 </dialog>
 
+<dialog id="picker">
+  <h2 id="pickTitle">Choose your topics</h2>
+  <p class="mock-intro">Tick everything your school teaches. Mock exams and shootouts will only use these. You can change them any time.</p>
+  <div id="pickList"></div>
+  <p class="mock-intro">Not on the list? Tell Dad and it can be added.</p>
+  <p id="pickMsg" style="color:#c0352c;font-weight:700;min-height:1.2em;margin:4px 0"></p>
+  <div class="dlg-actions">
+    <button class="btn primary" id="pickSave">Save</button>
+    <button class="btn ghost" id="pickCancel">Cancel</button>
+  </div>
+</dialog>
+
 <dialog id="settings">
   <h2>Settings</h2>
   <label for="setBanner">Banner message</label>
@@ -622,6 +645,7 @@
 </dialog>
 
 <script src="questions.js"></script>
+<script src="questions-hl.js"></script>
 <script>
 (() => {
   const KEY = 'tomRoadToMay2027';
@@ -650,6 +674,7 @@
     trophies: [],   // ids won
     shootouts: { played: 0, won: 0, perfect: 0, scored: 0, taken: 0 },
     mocks: [],      // {key, score, total, pct, grade, secs, ts}
+    picks: {},      // chosen topics/texts for History and English Literature
   });
 
   let state;
@@ -803,6 +828,10 @@
     $('soRecord').textContent = so.played
       ? `Record: won ${so.won} of ${so.played} shootouts • ${so.scored}/${so.taken} penalties scored`
       : 'No shootouts played yet. Pick a subject to step up.';
+    $('pickLinks').innerHTML = Object.entries(BANK).filter(([, v]) => v.pick).map(([k, v]) => {
+      const n = picksOf(k).length;
+      return `<button data-pickfor="${k}">${v.icon} ${esc(v.name)}: ${n ? `${n} ${v.pickLabel} chosen – change` : `choose your ${v.pickLabel}`}</button>`;
+    }).join('');
     $('mockTable').innerHTML = Object.entries(BANK).map(([k, v]) => {
       const ms = state.mocks.filter(m => m.key === k);
       if (!ms.length) return `<tr><td>${v.icon} ${esc(v.name)}</td><td class="num">0</td><td class="num">–</td><td class="num">–</td></tr>`;
@@ -1089,6 +1118,36 @@
 
   /* ---------- Penalty shootout quiz ---------- */
   const BANK = window.BANK || {};
+  // History and English Literature only use the topics/texts Tom has ticked
+  const topicsOf = key => [...new Set(BANK[key].q.map(q => q[0]))];
+  const picksOf = key => (state.picks[key] || []).filter(t => topicsOf(key).includes(t));
+  const needsPick = key => key !== 'mixed' && BANK[key].pick && !picksOf(key).length;
+  const poolFor = key => BANK[key].pick ? BANK[key].q.filter(q => picksOf(key).includes(q[0])) : BANK[key].q;
+  const pickDlg = $('picker');
+  let pickKey = null, pickThen = null;
+  function openPicker(key, then) {
+    pickKey = key; pickThen = then || null;
+    const b = BANK[key], chosen = picksOf(key);
+    $('pickTitle').textContent = `${b.icon} Which ${b.name} ${b.pickLabel} do you study?`;
+    $('pickList').innerHTML = topicsOf(key).map(t => `
+      <label class="pick-row"><input type="checkbox" value="${esc(t)}" ${chosen.includes(t) ? 'checked' : ''}>
+      <span>${esc(t)}</span><small>${b.q.filter(q => q[0] === t).length} questions</small></label>`).join('');
+    $('pickMsg').textContent = '';
+    if (!pickDlg.open) pickDlg.showModal();
+  }
+  $('pickSave').addEventListener('click', () => {
+    const chosen = [...document.querySelectorAll('#pickList input:checked')].map(i => i.value);
+    if (!chosen.length) { $('pickMsg').textContent = 'Tick at least one to continue.'; return; }
+    state.picks[pickKey] = chosen; save(); render();
+    pickDlg.close();
+    const then = pickThen; pickThen = null;
+    if (then) then();
+  });
+  $('pickCancel').addEventListener('click', () => { pickThen = null; pickDlg.close(); });
+  $('pickLinks').addEventListener('click', e => {
+    const b = e.target.closest('[data-pickfor]'); if (b) openPicker(b.dataset.pickfor);
+  });
+
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const soDlg = $('shootout');
   let so = null;
@@ -1101,7 +1160,8 @@
   $('soClose').addEventListener('click', () => soDlg.close());
 
   function startShootout(key) {
-    const pool = key === 'mixed' ? Object.values(BANK).flatMap(s => s.q) : BANK[key].q;
+    if (needsPick(key)) return openPicker(key, () => startShootout(key));
+    const pool = key === 'mixed' ? Object.keys(BANK).flatMap(poolFor) : poolFor(key);
     so = { key, qs: shuffle([...pool]).slice(0, 5), i: 0, res: [] };
     $('soTitle').textContent = `🥅 ${key === 'mixed' ? 'Mixed' : BANK[key].name} Shootout`;
     if (!soDlg.open) soDlg.showModal();
@@ -1187,8 +1247,9 @@
     const b = e.target.closest('[data-mock]'); if (b) startMock(b.dataset.mock);
   });
   function startMock(key) {
+    if (needsPick(key)) return openPicker(key, () => startMock(key));
     const n = +$('mockLen').value;
-    const qs = shuffle([...BANK[key].q]).slice(0, n).map(q => ({ q, opts: shuffle(q.slice(2, 6)), pick: null, flag: false }));
+    const qs = shuffle([...poolFor(key)]).slice(0, n).map(q => ({ q, opts: shuffle(q.slice(2, 6)), pick: null, flag: false }));
     if (mk) clearInterval(mk.timer);
     mk = { key, qs, i: 0, left: qs.length * 60, total: qs.length * 60, done: false };
     $('mockTitle').textContent = `📝 ${BANK[key].name} mock`;
