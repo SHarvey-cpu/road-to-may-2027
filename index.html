@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tom's Road to May 2027</title>
+<style>
+  :root {
+    --blue: #0a3ea8;
+    --blue-deep: #061f5c;
+    --blue-bright: #1f63e0;
+    --gold: #f2c230;
+    --white: #ffffff;
+    --pitch: #1d7a3a;
+    --pitch-dark: #166330;
+    --ink: #0b1430;
+    --card: rgba(255,255,255,0.96);
+    --muted: #5b6684;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    color: var(--ink);
+    background:
+      repeating-linear-gradient(90deg, var(--pitch) 0 80px, var(--pitch-dark) 80px 160px);
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 16px; }
+
+  /* Header / scoreboard */
+  header.board {
+    background: linear-gradient(160deg, var(--blue-deep), var(--blue) 60%, var(--blue-bright));
+    color: var(--white);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    border: 3px solid var(--gold);
+    position: relative;
+    overflow: hidden;
+  }
+  header.board::after {
+    content: "";
+    position: absolute; right: -60px; top: -60px;
+    width: 220px; height: 220px; border-radius: 50%;
+    border: 6px solid rgba(255,255,255,0.12);
+  }
+  .title-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: clamp(1.5rem, 4vw, 2.3rem); letter-spacing: 0.5px; }
+  h1 .lion { color: var(--gold); }
+  .banner { margin: 6px 0 0; font-size: 1.05rem; opacity: 0.95; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; position: relative; z-index: 1; }
+  .icon-btn {
+    background: rgba(255,255,255,0.14); color: var(--white);
+    border: 1px solid rgba(255,255,255,0.35); border-radius: 10px;
+    padding: 8px 12px; font-size: 0.95rem; cursor: pointer;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,0.25); }
+  .icon-btn.off { opacity: 0.55; text-decoration: line-through; }
+
+  .countdown { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; align-items: center; }
+  .countdown .label { font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 2px; margin-right: 6px; }
+  .digit {
+    background: #020a1f; color: var(--gold);
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: clamp(1.4rem, 4vw, 2.2rem); font-weight: 700;
+    padding: 8px 12px; border-radius: 10px; min-width: 76px; text-align: center;
+    box-shadow: inset 0 0 12px rgba(242,194,48,0.25);
+  }
+  .digit small { display: block; font-size: 0.7rem; color: #cfd8ff; letter-spacing: 1px; font-family: "Segoe UI", sans-serif; font-weight: 600; }
+
+  .scoreline { display: flex; gap: 14px; margin-top: 16px; flex-wrap: wrap; }
+  .stat {
+    background: rgba(255,255,255,0.12); border-radius: 12px; padding: 10px 14px; min-width: 120px;
+  }
+  .stat b { display: block; font-size: 1.6rem; color: var(--white); }
+  .stat span { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: #cfd8ff; }
+
+  /* Sections */
+  section { margin-top: 18px; }
+  .section-title {
+    color: var(--white); font-size: 1.25rem; margin: 0 0 10px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+  .card {
+    background: var(--card); border-radius: var(--radius); padding: 14px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    border-top: 6px solid var(--blue);
+  }
+  .card h3 { margin: 0; font-size: 1.1rem; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .card h3 input {
+    font: inherit; font-weight: 700; border: none; background: transparent; width: 100%;
+    border-bottom: 1px dashed transparent; padding: 2px 0; color: var(--ink);
+  }
+  .card h3 input:focus { outline: none; border-bottom-color: var(--blue); }
+  .goals-badge {
+    background: var(--blue); color: var(--white); border-radius: 999px;
+    padding: 3px 10px; font-size: 0.9rem; white-space: nowrap;
+  }
+  .grades { display: flex; gap: 10px; margin: 10px 0 6px; font-size: 0.85rem; color: var(--muted); align-items: center; flex-wrap: wrap; }
+  .grades select { font: inherit; padding: 3px 6px; border-radius: 8px; border: 1px solid #c8cfe3; }
+  .bar { height: 10px; background: #e3e8f5; border-radius: 999px; overflow: hidden; }
+  .bar > div { height: 100%; background: linear-gradient(90deg, var(--blue), var(--gold)); width: 0; transition: width 0.6s; }
+  .bar-label { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+  .log-row { display: flex; gap: 6px; margin-top: 10px; }
+  .log-row select { font: inherit; border-radius: 10px; border: 1px solid #c8cfe3; padding: 0 6px; }
+  .note { width: 100%; margin-top: 8px; font: inherit; font-size: 0.85rem; padding: 6px 8px; border-radius: 8px; border: 1px solid #c8cfe3; }
+  .goal-btn {
+    flex: 1; background: var(--blue); color: var(--white); border: none; border-radius: 10px;
+    padding: 10px; font-size: 1rem; font-weight: 700; cursor: pointer;
+    box-shadow: 0 3px 0 var(--blue-deep);
+  }
+  .goal-btn:hover { background: var(--blue-bright); }
+  .goal-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--blue-deep); }
+  .remove { background: none; border: none; color: #a33; cursor: pointer; font-size: 0.8rem; margin-top: 8px; padding: 0; }
+  .add-btn {
+    background: var(--gold); color: var(--ink); border: none; border-radius: 10px;
+    padding: 8px 14px; font-weight: 700; cursor: pointer; font-size: 0.95rem;
+  }
+
+  /* League table */
+  .two-col { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; }
+  @media (max-width: 780px) { .two-col { grid-template-columns: 1fr; } }
+  table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  th, td { padding: 8px 6px; text-align: left; border-bottom: 1px solid #e3e8f5; }
+  th { background: var(--blue); color: var(--white); font-weight: 600; }
+  th:first-child { border-top-left-radius: 8px; }
+  th:last-child { border-top-right-radius: 8px; }
+  td.num, th.num { text-align: right; }
+  tr.top td { font-weight: 700; background: #fff8dc; }
+
+  .trophies { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+  .trophy {
+    text-align: center; padding: 10px 6px; border-radius: 12px; background: #eef1f8;
+    filter: grayscale(1); opacity: 0.5; font-size: 0.8rem;
+  }
+  .trophy .t-icon { font-size: 2rem; display: block; }
+  .trophy.won { filter: none; opacity: 1; background: linear-gradient(160deg, #fff6cf, #ffe07a); box-shadow: 0 3px 10px rgba(242,194,48,0.5); }
+
+  .recent { list-style: none; padding: 0; margin: 0; max-height: 240px; overflow: auto; font-size: 0.9rem; }
+  .recent li { padding: 6px 0; border-bottom: 1px solid #e3e8f5; }
+  .recent li small { color: var(--muted); }
+
+  footer { color: rgba(255,255,255,0.85); text-align: center; font-size: 0.85rem; margin: 22px 0 10px; }
+
+  /* Goal overlay */
+  #overlay {
+    position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(2,10,31,0.72); z-index: 50; flex-direction: column; cursor: pointer;
+  }
+  #overlay.show { display: flex; }
+  .goal-scene { position: relative; width: min(520px, 90vw); height: 260px; }
+  .net {
+    position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%);
+    width: 340px; max-width: 80vw; height: 170px;
+    border: 8px solid var(--white); border-bottom: none; border-radius: 4px 4px 0 0;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.35) 0 2px, transparent 2px 18px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.35) 0 2px, transparent 2px 18px);
+  }
+  .net.ripple { animation: ripple 0.5s ease-out; }
+  @keyframes ripple {
+    0% { transform: translateX(-50%) scale(1); }
+    40% { transform: translateX(-50%) scale(1.04, 0.96); }
+    100% { transform: translateX(-50%) scale(1); }
+  }
+  .ball {
+    position: absolute; width: 44px; height: 44px; border-radius: 50%;
+    left: 6%; bottom: -10px;
+    background: radial-gradient(circle at 35% 35%, #fff 0 40%, #ddd 60%, #999 100%);
+    box-shadow: inset -4px -4px 0 rgba(0,0,0,0.15);
+  }
+  .ball::before {
+    content: ""; position: absolute; inset: 13px; background: #111;
+    clip-path: polygon(50% 0, 100% 38%, 82% 100%, 18% 100%, 0 38%);
+  }
+  .ball.shoot { animation: shoot 0.75s cubic-bezier(.2,.7,.4,1) forwards; }
+  @keyframes shoot {
+    0% { left: 6%; bottom: -10px; transform: rotate(0) scale(1.2); }
+    100% { left: 62%; bottom: 120px; transform: rotate(720deg) scale(0.75); }
+  }
+  .goal-text {
+    font-size: clamp(3rem, 12vw, 6rem); font-weight: 900; color: var(--gold);
+    letter-spacing: 6px; text-shadow: 0 4px 0 var(--blue-deep), 0 0 30px rgba(242,194,48,0.6);
+    transform: scale(0); margin: 0;
+  }
+  .goal-text.pop { animation: pop 0.5s 0.7s cubic-bezier(.3,1.6,.5,1) forwards; }
+  @keyframes pop { to { transform: scale(1); } }
+  .goal-sub { color: var(--white); font-size: 1.15rem; text-align: center; max-width: 90vw; margin-top: 8px; opacity: 0; padding: 0 12px; }
+  .goal-sub.show { animation: fadein 0.4s 1s forwards; }
+  .milestone-msg { color: var(--gold); font-weight: 800; font-size: 1.3rem; margin-top: 10px; opacity: 0; text-align: center; }
+  .milestone-msg.show { animation: fadein 0.4s 1.3s forwards; }
+  @keyframes fadein { to { opacity: 1; } }
+  .tap-hint { color: #cfd8ff; font-size: 0.8rem; margin-top: 18px; }
+  .confetti { position: fixed; top: -20px; width: 10px; height: 16px; z-index: 60; pointer-events: none; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
+
+  /* Settings dialog */
+  dialog { border: none; border-radius: var(--radius); padding: 20px; max-width: 460px; width: 92vw; }
+  dialog::backdrop { background: rgba(2,10,31,0.6); }
+  dialog h2 { margin-top: 0; color: var(--blue); }
+  dialog label { display: block; margin: 12px 0 4px; font-weight: 600; font-size: 0.9rem; }
+  dialog input[type=text], dialog input[type=date] { width: 100%; font: inherit; padding: 8px; border-radius: 8px; border: 1px solid #c8cfe3; }
+  .dlg-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+  .btn { border: none; border-radius: 10px; padding: 9px 14px; font: inherit; font-weight: 600; cursor: pointer; }
+  .btn.primary { background: var(--blue); color: var(--white); }
+  .btn.ghost { background: #eef1f8; color: var(--ink); }
+  .btn.danger { background: #fde4e4; color: #a01818; }
+
+  /* ===== Match-night motion ===== */
+  body {
+    background:
+      radial-gradient(ellipse at 50% -10%, rgba(31,99,224,0.6), transparent 55%),
+      linear-gradient(180deg, rgba(2,10,31,0.9) 0, rgba(2,10,31,0.4) 45%, rgba(2,10,31,0.12) 100%),
+      repeating-linear-gradient(90deg, var(--pitch) 0 80px, var(--pitch-dark) 80px 160px);
+    background-attachment: fixed;
+  }
+  .wrap { position: relative; z-index: 1; }
+  .beam {
+    position: fixed; top: -10vh; width: 16vw; min-width: 120px; height: 130vh;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    -webkit-mask-image: linear-gradient(180deg, #000, transparent 85%);
+    mask-image: linear-gradient(180deg, #000, transparent 85%);
+    transform-origin: top center; pointer-events: none; z-index: 0;
+  }
+  .beam.l { left: 2vw; animation: swayL 9s ease-in-out infinite alternate; }
+  .beam.r { right: 2vw; animation: swayR 11s ease-in-out infinite alternate; }
+  @keyframes swayL { from { transform: rotate(-34deg); } to { transform: rotate(-10deg); } }
+  @keyframes swayR { from { transform: rotate(34deg); } to { transform: rotate(8deg); } }
+
+  header.board {
+    background-size: 220% 220%;
+    animation: boardShift 12s ease-in-out infinite alternate, borderGlow 3s ease-in-out infinite alternate;
+  }
+  @keyframes boardShift { from { background-position: 0% 0%; } to { background-position: 100% 100%; } }
+  @keyframes borderGlow {
+    from { box-shadow: 0 10px 30px rgba(0,0,0,0.35), 0 0 0 rgba(242,194,48,0); }
+    to   { box-shadow: 0 10px 30px rgba(0,0,0,0.35), 0 0 28px rgba(242,194,48,0.6); }
+  }
+  h1 .lion {
+    background: linear-gradient(90deg, var(--gold), #fff8d6, var(--gold));
+    background-size: 200% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    animation: shimmer 3s linear infinite;
+  }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+  .roller { position: absolute; bottom: 0; left: -30px; font-size: 1rem; animation: roll 16s linear infinite; pointer-events: none; }
+  @keyframes roll {
+    0% { transform: translateX(0) rotate(0); }
+    55%, 100% { transform: translateX(1200px) rotate(1440deg); }
+  }
+
+  .digit > span { display: inline-block; }
+  .digit > span.flip { animation: flip 0.4s ease; }
+  @keyframes flip { from { transform: translateY(-55%); opacity: 0; } }
+
+  .stat { border: 1px solid rgba(255,255,255,0.18); transition: transform 0.2s, background 0.2s; position: relative; z-index: 1; }
+  .stat:hover { transform: translateY(-4px) scale(1.05); background: rgba(255,255,255,0.22); }
+  .stat b.bump { animation: bump 0.5s; }
+  @keyframes bump { 40% { transform: scale(1.35); color: var(--gold); } }
+  .stat b { transform-origin: left center; }
+  #stToday { letter-spacing: 2px; font-size: 1.35rem; line-height: 1.95rem; }
+
+  .ticker {
+    margin-top: 14px; background: #020a1f; border-radius: 12px; overflow: hidden;
+    border: 1px solid rgba(242,194,48,0.55); display: flex; align-items: center;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+  }
+  .ticker .tag {
+    background: var(--gold); color: var(--ink); font-weight: 800; padding: 9px 12px;
+    text-transform: uppercase; font-size: 0.8rem; letter-spacing: 1px; white-space: nowrap;
+    position: relative; z-index: 1;
+  }
+  .ticker .tag::before { content: "●"; color: #d21f1f; margin-right: 6px; animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .ticker .track { display: flex; white-space: nowrap; animation: marquee 45s linear infinite; color: var(--white); font-weight: 600; font-size: 0.95rem; }
+  .ticker .track span { padding: 0 26px; }
+  .ticker:hover .track { animation-play-state: paused; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+
+  .card { transition: transform 0.2s, box-shadow 0.2s; }
+  #squad .card { border-top-color: var(--accent, var(--blue)); }
+  #squad .card:hover { transform: translateY(-6px) rotate(-0.4deg); box-shadow: 0 16px 30px rgba(0,0,0,0.45); }
+  #squad.intro .card { animation: cardIn 0.6s cubic-bezier(.2,1.3,.4,1) backwards; animation-delay: calc(var(--i) * 70ms); }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(40px) scale(0.9); } }
+  #squad .card.scored { animation: scored 1.2s ease-out; }
+  @keyframes scored {
+    0% { box-shadow: 0 0 0 0 rgba(242,194,48,0.95); transform: scale(1.05); }
+    100% { box-shadow: 0 0 0 26px rgba(242,194,48,0); transform: scale(1); }
+  }
+  .crest {
+    width: 38px; height: 38px; border-radius: 50%; flex: none;
+    background: var(--accent, var(--blue)); display: grid; place-items: center; font-size: 1.2rem;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3), inset 0 0 0 2px rgba(255,255,255,0.6);
+    transition: transform 0.4s;
+  }
+  .card:hover .crest { transform: rotate(360deg) scale(1.1); }
+  .goals-badge { background: var(--accent, var(--blue)); }
+  .bar { height: 12px; }
+  .bar > div {
+    background:
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.3) 0 10px, transparent 10px 20px),
+      linear-gradient(90deg, var(--accent, var(--blue)), var(--gold));
+    background-size: 28px 28px, 100% 100%;
+    animation: stripes 1s linear infinite;
+  }
+  @keyframes stripes { to { background-position: 28px 0, 0 0; } }
+
+  .goal-btn { position: relative; overflow: hidden; background: linear-gradient(180deg, var(--blue-bright), var(--blue)); transition: transform 0.15s; }
+  .goal-btn::after {
+    content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,0.5), transparent);
+    animation: shine 3.2s ease-in-out infinite;
+  }
+  @keyframes shine { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+  .goal-btn:hover { transform: scale(1.05); }
+  .add-btn { transition: transform 0.15s; }
+  .add-btn:hover { transform: scale(1.08) rotate(-2deg); }
+
+  .trophy { transition: transform 0.2s; }
+  .trophy.won:hover { transform: scale(1.12) rotate(-3deg); }
+  .trophy.won .t-icon { animation: bob 1.6s ease-in-out infinite alternate; }
+  @keyframes bob { to { transform: translateY(-5px) scale(1.08); } }
+
+  .wrap.shake { animation: shake 0.5s; }
+  @keyframes shake {
+    10%, 50%, 90% { transform: translate(-6px, 3px); }
+    30%, 70% { transform: translate(6px, -3px); }
+  }
+  .goal-text.pop { animation: pop 0.5s 0.7s cubic-bezier(.3,1.6,.5,1) forwards, glow 0.6s 1.2s ease-in-out infinite alternate; }
+  @keyframes glow { to { text-shadow: 0 4px 0 var(--blue-deep), 0 0 60px rgba(255,255,255,0.9), 0 0 90px rgba(242,194,48,0.9); color: #fff3b0; } }
+
+  /* ===== Penalty shootout quiz ===== */
+  .so-cta {
+    background: linear-gradient(120deg, #020a1f, var(--blue-deep) 60%, var(--blue));
+    border: 2px solid var(--gold); border-radius: var(--radius); color: var(--white);
+    padding: 16px 18px; display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+  }
+  .so-cta h2 { margin: 0; font-size: 1.3rem; color: var(--gold); }
+  .so-cta p { margin: 4px 0 0; }
+  .so-cta small { color: #cfd8ff; }
+  .so-subjects { display: flex; gap: 8px; flex-wrap: wrap; }
+  .so-pick {
+    background: var(--gold); color: var(--ink); border: none; border-radius: 999px; padding: 10px 16px;
+    font: inherit; font-weight: 800; cursor: pointer; transition: transform 0.15s;
+    animation: pulse 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * 0.3s);
+  }
+  .so-pick:hover { transform: scale(1.1) rotate(-2deg); }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(242,194,48,0.18); } }
+  #shootout { max-width: 560px; background: linear-gradient(180deg, var(--blue-deep), #020a1f); color: var(--white); border: 3px solid var(--gold); }
+  #shootout h2 { color: var(--gold); display: flex; justify-content: space-between; align-items: center; }
+  .so-dots { display: flex; gap: 8px; font-size: 1.5rem; margin-bottom: 12px; }
+  .so-q { font-size: 1.25rem; font-weight: 700; min-height: 3.2em; margin: 0 0 12px; animation: cardIn 0.4s backwards; }
+  .so-goal {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px;
+    border: 6px solid var(--white); border-bottom: none; border-radius: 6px 6px 0 0;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.14) 0 2px, transparent 2px 16px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.14) 0 2px, transparent 2px 16px);
+  }
+  .so-opt {
+    background: var(--white); color: var(--ink); border: 3px solid transparent; border-radius: 12px;
+    padding: 14px 10px; font: inherit; font-weight: 700; font-size: 1.02rem; cursor: pointer; min-height: 64px;
+    transition: transform 0.15s, background 0.15s;
+  }
+  .so-opt:hover:not(:disabled) { transform: scale(1.04); background: #fff6cf; }
+  .so-opt:disabled { cursor: default; opacity: 0.6; }
+  .so-opt.right { background: #1fae5f; color: #fff; opacity: 1; animation: bump 0.5s; }
+  .so-opt.wrong { background: #d8433a; color: #fff; opacity: 1; animation: shake 0.4s; }
+  .so-feedback { font-size: 1.5rem; font-weight: 900; min-height: 2.2rem; margin: 12px 0 4px; text-align: center; letter-spacing: 2px; }
+  .so-feedback.good { color: var(--gold); }
+  .so-feedback.bad { color: #ff8c84; }
+  .so-result { text-align: center; }
+  .so-result .big { font-size: 3.4rem; font-weight: 900; color: var(--gold); margin: 6px 0; }
+  .so-actions { display: flex; gap: 8px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
+
+  /* ===== Mock exams ===== */
+  .mock-card { border-top-color: var(--gold); }
+  .mock-card h3 small { font-weight: 600; color: var(--muted); font-size: 0.8rem; }
+  .mock-intro { margin: 6px 0 12px; color: var(--muted); font-size: 0.92rem; }
+  .mock-setup { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .mock-setup select { font: inherit; padding: 8px; border-radius: 10px; border: 1px solid #c8cfe3; }
+  .mock-card .so-pick { background: var(--blue); color: var(--white); }
+  #mock { max-width: 760px; width: 96vw; max-height: 94vh; padding: 0; border: 3px solid var(--gold); }
+  .mk-head {
+    position: sticky; top: 0; z-index: 2; background: linear-gradient(120deg, var(--blue-deep), var(--blue));
+    color: var(--white); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  }
+  .mk-head b { font-size: 1.1rem; }
+  .mk-timer { font-family: Consolas, monospace; font-size: 1.3rem; font-weight: 700; background: #020a1f; color: var(--gold); padding: 4px 12px; border-radius: 8px; }
+  .mk-timer.low { color: #ff6b61; animation: blink 1s steps(2) infinite; }
+  #mockBody { padding: 16px; }
+  .mk-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .mk-n { width: 34px; height: 34px; border-radius: 8px; border: 2px solid #c8cfe3; background: #fff; font: inherit; font-weight: 700; cursor: pointer; color: var(--ink); }
+  .mk-n.ans { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .mk-n.flag { border-color: #d8433a; box-shadow: 0 0 0 2px rgba(216,67,58,0.3); }
+  .mk-n.cur { outline: 3px solid var(--gold); outline-offset: 1px; }
+  .mk-topic { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); font-weight: 700; }
+  .mk-q { font-size: 1.2rem; font-weight: 700; margin: 8px 0 14px; }
+  .mk-opts { display: grid; gap: 8px; }
+  .mk-opt { text-align: left; background: #f3f5fb; border: 2px solid #d5dbec; border-radius: 12px; padding: 12px 14px; font: inherit; font-size: 1.02rem; cursor: pointer; color: var(--ink); transition: transform 0.1s; }
+  .mk-opt:hover { background: #e8edfb; transform: translateX(3px); }
+  .mk-opt b { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #fff; border: 2px solid #c8cfe3; margin-right: 8px; font-size: 0.85rem; }
+  .mk-opt.sel { background: var(--blue); color: #fff; border-color: var(--blue-deep); }
+  .mk-opt.sel b { color: var(--blue); border-color: var(--gold); }
+  .mk-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+  .btn.gold { background: var(--gold); color: var(--ink); margin-left: auto; }
+  .btn:disabled { opacity: 0.4; cursor: default; }
+  .mk-score { text-align: center; }
+  .mk-score .big { font-size: 3rem; font-weight: 900; color: var(--blue); }
+  .mk-grade { display: inline-block; background: linear-gradient(160deg, #fff6cf, #ffd95a); border-radius: 14px; padding: 8px 18px; font-weight: 900; font-size: 1.3rem; animation: bump 0.6s; }
+  .mk-note { color: var(--muted); font-size: 0.8rem; margin-top: 6px; }
+  .mk-topics { margin: 16px 0; display: grid; gap: 8px; }
+  .mk-trow { display: grid; grid-template-columns: 1fr 120px 48px; gap: 8px; align-items: center; font-size: 0.9rem; }
+  .mk-review details { border: 1px solid #e3e8f5; border-radius: 10px; padding: 8px 12px; margin-bottom: 6px; }
+  .mk-review summary { cursor: pointer; font-weight: 600; }
+  .mk-review .ok { color: #17803f; } .mk-review .no { color: #c0352c; }
+  .mk-review p { margin: 6px 0; font-size: 0.92rem; }
+
+  /* ===== Blender-rendered 3D assets ===== */
+  .ball { width: 70px; height: 70px; background: url(assets/ball.png) center/150% no-repeat; box-shadow: none; border-radius: 0; filter: drop-shadow(0 6px 6px rgba(0,0,0,0.5)); }
+  .ball::before { display: none; }
+  .roller { width: 30px; height: 30px; bottom: -4px; background: url(assets/ball.png) center/150% no-repeat; }
+  .hero-ball { position: absolute; right: 26px; bottom: 6px; width: 170px; height: 170px; pointer-events: none; animation: heroFloat 3.5s ease-in-out infinite alternate; filter: drop-shadow(0 14px 14px rgba(0,0,0,0.45)); }
+  .hero-ball img { width: 100%; height: 100%; animation: spin 14s linear infinite; }
+  @keyframes heroFloat { to { transform: translateY(-14px); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (max-width: 900px) { .hero-ball { width: 90px; height: 90px; right: 6px; top: 64px; bottom: auto; opacity: 0.9; } }
+  @media (max-width: 520px) { .hero-ball { display: none; } }
+  .cup { width: 54px; height: 54px; vertical-align: middle; margin: -14px 4px -10px -8px; animation: bob 1.6s ease-in-out infinite alternate; }
+  #msTrophy { width: 150px; height: 150px; display: none; margin-top: -10px; filter: drop-shadow(0 0 24px rgba(242,194,48,0.8)); }
+  #msTrophy.show { display: block; animation: pop 0.6s 1.1s cubic-bezier(.3,1.6,.5,1) backwards, bob 1.2s 1.7s ease-in-out infinite alternate; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .goal-text { transform: none; }
+    .goal-sub, .milestone-msg { opacity: 1; }
+    .beam, .roller { display: none; }
+    #msTrophy.show { transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="beam l"></div><div class="beam r"></div>
+<div class="wrap" id="wrap">
+  <header class="board">
+    <div class="title-row">
+      <div>
+        <h1>Tom's Road to <span class="lion">May 2027</span></h1>
+        <p class="banner" id="banner"></p>
+      </div>
+      <div class="tools">
+        <button class="icon-btn" id="soundBtn" title="Crowd and whistle sounds">🔊 Sound</button>
+        <button class="icon-btn" id="voiceBtn" title="Spoken commentary">🎙️ Commentary</button>
+        <button class="icon-btn" id="settingsBtn" title="Settings">⚙️</button>
+      </div>
+    </div>
+    <div class="countdown">
+      <span class="label">Kick-off in</span>
+      <div class="digit"><span id="cdD">0</span><small>DAYS</small></div>
+      <div class="digit"><span id="cdH">0</span><small>HRS</small></div>
+      <div class="digit"><span id="cdM">0</span><small>MINS</small></div>
+      <div class="digit"><span id="cdS">0</span><small>SECS</small></div>
+    </div>
+    <div class="scoreline">
+      <div class="stat"><b id="stTotal">0</b><span>Season goals</span></div>
+      <div class="stat"><b id="stWeek">0</b><span>This week</span></div>
+      <div class="stat"><b id="stStreak">0</b><span>Day streak</span></div>
+      <div class="stat"><b id="stBest">0</b><span>Best streak</span></div>
+      <div class="stat"><b id="stHours">0</b><span>Hours revised</span></div>
+      <div class="stat"><b id="stToday"></b><span>Today's target</span></div>
+    </div>
+    <span class="roller"></span>
+    <div class="hero-ball"><img src="assets/ball.png" alt=""></div>
+  </header>
+
+  <div class="ticker"><span class="tag">Live</span><div class="track" id="track"></div></div>
+
+  <section>
+    <div class="so-cta">
+      <div>
+        <h2>🥅 Penalty Shootout</h2>
+        <p>Five quick questions. Every right answer is a goal.</p>
+        <small id="soRecord"></small>
+      </div>
+      <div class="so-subjects" id="soSubjects"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card mock-card">
+      <h3>📝 Mock Exams <small>AQA Higher style &bull; a fresh paper every time</small></h3>
+      <p class="mock-intro">Timed, one minute per question. Hand in the paper to get a mark, a form grade, your weak topics and worked answers. Every mock you finish also scores a goal for that subject.</p>
+      <div class="mock-setup">
+        <div class="so-subjects" id="mockSubjects"></div>
+        <select id="mockLen" aria-label="Paper length">
+          <option value="10">Quick: 10 questions, 10 min</option>
+          <option value="20" selected>Standard: 20 questions, 20 min</option>
+          <option value="30">Full: 30 questions, 30 min</option>
+        </select>
+      </div>
+      <table>
+        <thead><tr><th>Subject</th><th class="num">Mocks sat</th><th class="num">Best</th><th class="num">Latest</th></tr></thead>
+        <tbody id="mockTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="section-title">The Squad <button class="add-btn" id="addSubject">+ Add subject</button></h2>
+    <div class="grid" id="squad"></div>
+  </section>
+
+  <section class="two-col">
+    <div class="card">
+      <h3>League table</h3>
+      <table>
+        <thead><tr><th>#</th><th>Subject</th><th class="num">Goals</th><th class="num">Hours</th><th class="num">Target</th></tr></thead>
+        <tbody id="league"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Match reports</h3>
+      <ul class="recent" id="recent"></ul>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <h3><span><img class="cup" src="assets/trophy.png" alt="">Trophy cabinet</span></h3>
+      <div class="trophies" id="trophies" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <footer>Every session is a goal. Keep the blue flag flying, Tom. 💙</footer>
+</div>
+
+<div id="overlay" role="dialog" aria-label="Goal celebration">
+  <div class="goal-scene">
+    <div class="net" id="net"></div>
+    <div class="ball" id="ball"></div>
+  </div>
+  <p class="goal-text" id="goalText">GOAL!</p>
+  <div class="goal-sub" id="goalSub"></div>
+  <img id="msTrophy" src="assets/trophy.png" alt="">
+  <div class="milestone-msg" id="milestoneMsg"></div>
+  <div class="tap-hint">Tap anywhere to carry on</div>
+</div>
+
+<dialog id="shootout">
+  <h2><span id="soTitle">Penalty Shootout</span><button class="icon-btn" id="soClose">✕</button></h2>
+  <div id="soBody"></div>
+</dialog>
+
+<dialog id="mock">
+  <div class="mk-head"><b id="mockTitle">Mock</b><span class="mk-timer" id="mockTimer"></span><button class="icon-btn" id="mockClose">✕</button></div>
+  <div id="mockBody"></div>
+</dialog>
+
+<dialog id="settings">
+  <h2>Settings</h2>
+  <label for="setBanner">Banner message</label>
+  <input type="text" id="setBanner">
+  <label for="setDate">First exam date</label>
+  <input type="date" id="setDate">
+  <label for="setName">Player name</label>
+  <input type="text" id="setName">
+  <div class="dlg-actions">
+    <button class="btn primary" id="saveSettings">Save</button>
+    <button class="btn ghost" id="exportBtn">Export backup</button>
+    <button class="btn ghost" id="importBtn">Import backup</button>
+    <button class="btn danger" id="resetBtn">Reset season</button>
+    <button class="btn ghost" id="closeSettings">Close</button>
+  </div>
+  <input type="file" id="importFile" accept="application/json" hidden>
+</dialog>
+
+<script src="questions.js"></script>
+<script>
+(() => {
+  const KEY = 'tomRoadToMay2027';
+  const GRADES = [9,8,7,6,5,4,3,2,1];
+
+  const defaultSubjects = () => ([
+    { id: 'englang', name: 'English Language', mock: 7, target: 8 },
+    { id: 'englit',  name: 'English Literature', mock: 7, target: 8 },
+    { id: 'maths',   name: 'Maths', mock: 7, target: 8 },
+    { id: 'biology', name: 'Biology', mock: 7, target: 8 },
+    { id: 'chemistry', name: 'Chemistry', mock: 7, target: 8 },
+    { id: 'physics', name: 'Physics', mock: 7, target: 8 },
+    { id: 'history', name: 'History', mock: 7, target: 8 },
+    { id: 'spanish', name: 'Spanish', mock: 7, target: 8 },
+    { id: 'slot1',   name: 'Subject 9 (tap to rename)', mock: 6, target: 7 },
+  ]);
+
+  const defaultState = () => ({
+    name: 'Tom',
+    banner: 'Brilliant mocks, Tom! Now let’s go and win the league.',
+    examDate: '2027-05-11',
+    sound: true,
+    voice: true,
+    subjects: defaultSubjects(),
+    sessions: [],   // {subjectId, mins, note, ts}
+    trophies: [],   // ids won
+    shootouts: { played: 0, won: 0, perfect: 0, scored: 0, taken: 0 },
+    mocks: [],      // {key, score, total, pct, grade, secs, ts}
+  });
+
+  let state;
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      state = raw ? Object.assign(defaultState(), JSON.parse(raw)) : defaultState();
+    } catch { state = defaultState(); }
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const subjectById = id => state.subjects.find(s => s.id === id);
+
+  /* ---------- Stats ---------- */
+  const dayKey = ts => { const d = new Date(ts); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; };
+  function streaks() {
+    const days = new Set(state.sessions.map(s => dayKey(s.ts)));
+    // current streak: count back from today (or yesterday if nothing today yet)
+    let cur = 0;
+    const d = new Date(); d.setHours(12,0,0,0);
+    if (!days.has(dayKey(d))) d.setDate(d.getDate() - 1);
+    while (days.has(dayKey(d))) { cur++; d.setDate(d.getDate() - 1); }
+    // best streak
+    const sorted = [...new Set(state.sessions.map(s => { const x = new Date(s.ts); x.setHours(12,0,0,0); return x.getTime(); }))].sort((a,b)=>a-b);
+    let best = 0, run = 0, prev = null;
+    for (const t of sorted) {
+      run = (prev !== null && Math.round((t - prev) / 86400000) === 1) ? run + 1 : 1;
+      best = Math.max(best, run); prev = t;
+    }
+    return { cur, best: Math.max(best, cur) };
+  }
+  function weekGoals() {
+    const now = new Date();
+    const monday = new Date(now); monday.setHours(0,0,0,0);
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    return state.sessions.filter(s => s.ts >= monday.getTime()).length;
+  }
+  const goalsFor = id => state.sessions.filter(s => s.subjectId === id).length;
+  const minsFor = id => state.sessions.filter(s => s.subjectId === id).reduce((a,s)=>a+s.mins,0);
+
+  /* ---------- Trophies ---------- */
+  const TROPHIES = [
+    { id: 'g1',   icon: '⚽', name: 'First goal',     test: t => t.total >= 1,   line: 'And that’s the first goal of the campaign! The season is underway!' },
+    { id: 'g10',  icon: '🥉', name: '10 goals',       test: t => t.total >= 10,  line: 'Double figures! Ten goals for the season and he’s only getting started!' },
+    { id: 'g25',  icon: '🥈', name: '25 goals',       test: t => t.total >= 25,  line: 'Twenty five! That is a proper striker’s tally!' },
+    { id: 'g50',  icon: '🥇', name: '50 goals',       test: t => t.total >= 50,  line: 'Fifty goals! A half century! The crowd are on their feet!' },
+    { id: 'g100', icon: '🏆', name: '100 goals',      test: t => t.total >= 100, line: 'One hundred goals! A club legend! Absolutely sensational!' },
+    { id: 'g200', icon: '👑', name: '200 goals',      test: t => t.total >= 200, line: 'Two hundred! They’ll be building a statue for this one!' },
+    { id: 's3',   icon: '🔥', name: '3-day streak',   test: t => t.streak >= 3,  line: 'Three days on the bounce! What consistency!' },
+    { id: 's7',   icon: '📅', name: '7-day streak',   test: t => t.streak >= 7,  line: 'Seven days in a row! A full week unbeaten!' },
+    { id: 's14',  icon: '💪', name: '14-day streak',  test: t => t.streak >= 14, line: 'Fourteen straight days! That is title-winning form!' },
+    { id: 'hat',  icon: '🎩', name: 'Hat-trick day',  test: t => t.today >= 3,   line: 'That’s a hat-trick today! Somebody get him the match ball!' },
+    { id: 'all',  icon: '🌟', name: 'Every subject',  test: t => t.allScored,    line: 'He’s scored in every single subject! The complete player!' },
+    { id: 'h10',  icon: '⏱️', name: '10 hours',      test: t => t.hours >= 10,  line: 'Ten hours of revision in the bank! Superb engine on this lad!' },
+    { id: 'mock1', icon: '📝', name: 'First mock sat', test: t => t.mocks >= 1, line: 'His first mock is in the book! That is how champions prepare!' },
+    { id: 'mock10', icon: '🎓', name: '10 mocks sat', test: t => t.mocks >= 10, line: 'Ten mocks completed! Relentless!' },
+    { id: 'mock9', icon: '💎', name: 'Grade 9 form', test: t => t.mock9, line: 'Grade nine form in a mock! World class!' },
+    { id: 'pen5', icon: '🥅', name: 'Perfect shootout', test: t => t.perfect, line: 'Five out of five from the spot! Ice in his veins!' },
+  ];
+  function tally() {
+    const today = dayKey(Date.now());
+    return {
+      total: state.sessions.length,
+      streak: streaks().cur,
+      today: state.sessions.filter(s => dayKey(s.ts) === today).length,
+      allScored: state.subjects.filter(s => !/^Subject \d/.test(s.name)).every(s => goalsFor(s.id) > 0),
+      hours: state.sessions.reduce((a,s)=>a+s.mins,0) / 60,
+      perfect: state.shootouts.perfect > 0,
+      mocks: state.mocks.length,
+      mock9: state.mocks.some(m => m.grade === 9),
+    };
+  }
+  function checkTrophies() {
+    const t = tally();
+    const fresh = TROPHIES.filter(tr => !state.trophies.includes(tr.id) && tr.test(t));
+    fresh.forEach(tr => state.trophies.push(tr.id));
+    return fresh;
+  }
+
+  /* ---------- Motion helpers ---------- */
+  let firstRender = true;
+  const ACCENTS = ['#0a3ea8', '#d99a00', '#1f9bd6', '#d8433a', '#17996b', '#7d4fd0'];
+  const ICONS = [
+    [/math/, '📐'], [/lit/, '📚'], [/english/, '✍️'], [/scien|physic|chemis|biolog/, '🧪'],
+    [/histor/, '🏰'], [/spanish|french|german|language/, '💬'], [/geog/, '🌍'], [/comput/, '💻'],
+    [/art|design/, '🎨'], [/music/, '🎵'], [/drama/, '🎭'], [/\bpe\b|sport|physical/, '🏃'],
+    [/relig|\bre\b|\brs\b/, '🕊️'], [/business|econ/, '💼'], [/food/, '🍳'],
+  ];
+  function iconFor(s) {
+    const n = s.name.toLowerCase();
+    const hit = ICONS.find(([re]) => re.test(n));
+    return hit ? hit[1] : '📘';
+  }
+  function setNum(el, val, dec = 0) {
+    const from = parseFloat(el.dataset.v || '0');
+    el.dataset.v = val;
+    if (from === val) { el.textContent = val.toFixed(dec); return; }
+    el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+    const t0 = performance.now(), dur = 700;
+    const step = t => {
+      const p = Math.min(1, Math.max(0, (t - t0) / dur));
+      const e = 1 - Math.pow(1 - p, 3);
+      el.textContent = (from + (val - from) * e).toFixed(dec);
+      if (p < 1 && el.dataset.v == val) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  function setDigit(id, val) {
+    const el = $(id);
+    if (el.textContent === String(val)) return;
+    el.textContent = val;
+    el.classList.remove('flip'); void el.offsetWidth; el.classList.add('flip');
+  }
+  function buildTicker() {
+    const st = streaks();
+    const top = [...state.subjects].sort((a,b) => goalsFor(b.id) - goalsFor(a.id))[0];
+    const days = Math.max(0, Math.ceil((new Date(state.examDate + 'T09:00:00') - Date.now()) / 86400000));
+    const items = [
+      `⚽ ${state.sessions.length} goals this season`,
+      `📅 ${days} days to kick-off`,
+      st.cur ? `🔥 ${st.cur}-day streak – keep it going` : '🔥 Score today to start a streak',
+      top && goalsFor(top.id) ? `👟 Golden Boot: ${top.name} (${goalsFor(top.id)})` : '👟 Golden Boot: still up for grabs',
+      `💙 ${state.name} is in title-winning form`,
+      `🏆 ${state.trophies.length}/${TROPHIES.length} trophies in the cabinet`,
+      '📣 Little and often wins the league',
+    ];
+    const html = items.map(i => `<span>${esc(i)}</span>`).join('');
+    $('track').innerHTML = html + html;
+  }
+
+  /* ---------- Render ---------- */
+  function gradeOptions(sel) { return GRADES.map(g => `<option ${g===sel?'selected':''}>${g}</option>`).join(''); }
+
+  function render() {
+    $('banner').textContent = state.banner;
+    $('soundBtn').classList.toggle('off', !state.sound);
+    $('voiceBtn').classList.toggle('off', !state.voice);
+
+    const st = streaks();
+    setNum($('stTotal'), state.sessions.length);
+    setNum($('stWeek'), weekGoals());
+    setNum($('stStreak'), st.cur);
+    setNum($('stBest'), st.best);
+    setNum($('stHours'), state.sessions.reduce((a,s)=>a+s.mins,0)/60, 1);
+    const todayN = state.sessions.filter(s => dayKey(s.ts) === dayKey(Date.now())).length;
+    $('stToday').textContent = todayN > 3 ? `⚽ × ${todayN}` : '⚽'.repeat(todayN) + '⚪'.repeat(3 - todayN);
+    buildTicker();
+    const so = state.shootouts;
+    $('soRecord').textContent = so.played
+      ? `Record: won ${so.won} of ${so.played} shootouts • ${so.scored}/${so.taken} penalties scored`
+      : 'No shootouts played yet. Pick a subject to step up.';
+    $('mockTable').innerHTML = Object.entries(BANK).map(([k, v]) => {
+      const ms = state.mocks.filter(m => m.key === k);
+      if (!ms.length) return `<tr><td>${v.icon} ${esc(v.name)}</td><td class="num">0</td><td class="num">–</td><td class="num">–</td></tr>`;
+      const best = Math.max(...ms.map(m => m.pct)), last = ms[ms.length - 1];
+      return `<tr><td>${v.icon} ${esc(v.name)}</td><td class="num">${ms.length}</td><td class="num">${best}% (grade ${gradeFor(best)})</td><td class="num">${last.pct}% (grade ${last.grade})</td></tr>`;
+    }).join('');
+    $('squad').classList.toggle('intro', firstRender);
+    firstRender = false;
+
+    $('squad').innerHTML = state.subjects.map((s, i) => {
+      const goals = goalsFor(s.id);
+      // progress: goals towards a "season target" scaled by gap between mock & target
+      const gap = Math.max(1, s.target - s.mock + 1);
+      const needed = gap * 20; // ~20 sessions per grade step
+      const pct = Math.min(100, Math.round(goals / needed * 100));
+      return `
+      <div class="card" data-id="${s.id}" style="--i:${i};--accent:${ACCENTS[i % ACCENTS.length]}">
+        <h3><span class="crest">${iconFor(s)}</span><input value="${esc(s.name)}" data-field="name" aria-label="Subject name"><span class="goals-badge">⚽ ${goals}</span></h3>
+        <div class="grades">
+          <label>Mock <select data-field="mock">${gradeOptions(s.mock)}</select></label>
+          <label>Target <select data-field="target">${gradeOptions(s.target)}</select></label>
+        </div>
+        <div class="bar"><div style="width:${pct}%"></div></div>
+        <div class="bar-label">${goals} / ${needed} sessions to grade ${s.target} form (${pct}%)</div>
+        <input class="note" placeholder="What did you revise? (optional)" data-note>
+        <div class="log-row">
+          <select data-mins aria-label="Session length">
+            <option value="25">25 min</option>
+            <option value="45" selected>45 min</option>
+            <option value="60">60 min</option>
+          </select>
+          <button class="goal-btn" data-goal>⚽ Score a goal</button>
+        </div>
+        <button class="remove" data-remove>Remove subject</button>
+      </div>`;
+    }).join('');
+
+    const ranked = [...state.subjects].sort((a,b) => goalsFor(b.id) - goalsFor(a.id) || minsFor(b.id) - minsFor(a.id));
+    $('league').innerHTML = ranked.map((s,i) => `
+      <tr class="${i===0 && goalsFor(s.id)>0 ? 'top':''}">
+        <td>${i+1}</td><td>${esc(s.name)}</td>
+        <td class="num">${goalsFor(s.id)}</td>
+        <td class="num">${(minsFor(s.id)/60).toFixed(1)}</td>
+        <td class="num">${s.target}</td>
+      </tr>`).join('');
+
+    const recent = [...state.sessions].reverse().slice(0, 30);
+    $('recent').innerHTML = recent.length ? recent.map(r => {
+      const s = subjectById(r.subjectId);
+      const d = new Date(r.ts);
+      return `<li>⚽ <b>${esc(s ? s.name : 'Old subject')}</b> – ${r.mins} min${r.note ? ` – ${esc(r.note)}` : ''}<br><small>${d.toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short'})} ${d.toLocaleTimeString('en-GB', {hour:'2-digit', minute:'2-digit'})}</small></li>`;
+    }).join('') : '<li><small>No goals yet. Pick a subject and get the season started!</small></li>';
+
+    $('trophies').innerHTML = TROPHIES.map(t => `
+      <div class="trophy ${state.trophies.includes(t.id)?'won':''}" title="${esc(t.name)}">
+        <span class="t-icon">${t.icon}</span>${esc(t.name)}
+      </div>`).join('');
+  }
+
+  /* ---------- Countdown ---------- */
+  function tick() {
+    const target = new Date(state.examDate + 'T09:00:00').getTime();
+    let diff = Math.max(0, target - Date.now());
+    const d = Math.floor(diff / 86400000); diff -= d * 86400000;
+    const h = Math.floor(diff / 3600000); diff -= h * 3600000;
+    const m = Math.floor(diff / 60000); diff -= m * 60000;
+    const s = Math.floor(diff / 1000);
+    setDigit('cdD', d); setDigit('cdH', String(h).padStart(2,'0'));
+    setDigit('cdM', String(m).padStart(2,'0')); setDigit('cdS', String(s).padStart(2,'0'));
+  }
+
+  /* ---------- Audio (all synthesised, nothing downloaded) ---------- */
+  let ctx = null;
+  function ac() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function noiseBuffer(c, secs) {
+    const buf = c.createBuffer(1, c.sampleRate * secs, c.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+  const audio = {
+    whistle(at = 0) {
+      const c = ac(), t = c.currentTime + at;
+      const osc = c.createOscillator(), lfo = c.createOscillator(), lfoGain = c.createGain(), g = c.createGain();
+      osc.type = 'sine'; osc.frequency.value = 2800;
+      lfo.frequency.value = 28; lfoGain.gain.value = 120;
+      lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(0.18, t + 0.03);
+      g.gain.setValueAtTime(0.18, t + 0.55);
+      g.gain.linearRampToValueAtTime(0, t + 0.65);
+      osc.connect(g); g.connect(c.destination);
+      osc.start(t); lfo.start(t); osc.stop(t + 0.7); lfo.stop(t + 0.7);
+    },
+    kick(at = 0) {
+      const c = ac(), t = c.currentTime + at;
+      const osc = c.createOscillator(), g = c.createGain();
+      osc.frequency.setValueAtTime(160, t); osc.frequency.exponentialRampToValueAtTime(40, t + 0.15);
+      g.gain.setValueAtTime(0.6, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      osc.connect(g); g.connect(c.destination); osc.start(t); osc.stop(t + 0.2);
+    },
+    net(at = 0) {
+      const c = ac(), t = c.currentTime + at;
+      const src = c.createBufferSource(); src.buffer = noiseBuffer(c, 0.4);
+      const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 0.8;
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.5, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+      src.connect(f); f.connect(g); g.connect(c.destination); src.start(t);
+    },
+    crowd(at = 0, dur = 4, big = false) {
+      const c = ac(), t = c.currentTime + at;
+      const src = c.createBufferSource(); src.buffer = noiseBuffer(c, dur + 0.5);
+      const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400;
+      const bp = c.createBiquadFilter(); bp.type = 'peaking'; bp.frequency.value = 600; bp.gain.value = 8;
+      const g = c.createGain();
+      const peak = big ? 0.55 : 0.4;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(peak, t + 0.6);
+      g.gain.setValueAtTime(peak, t + dur * 0.55);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      // swell modulation so it sounds like a living crowd
+      const lfo = c.createOscillator(), lg = c.createGain();
+      lfo.frequency.value = 0.9; lg.gain.value = peak * 0.25;
+      lfo.connect(lg); lg.connect(g.gain);
+      src.connect(lp); lp.connect(bp); bp.connect(g); g.connect(c.destination);
+      src.start(t); lfo.start(t); src.stop(t + dur + 0.2); lfo.stop(t + dur + 0.2);
+      // a few cheering "whoops" on top
+      const whoops = big ? 6 : 3;
+      for (let i = 0; i < whoops; i++) {
+        const o = c.createOscillator(), og = c.createGain();
+        const st = t + 0.3 + Math.random() * dur * 0.5;
+        o.type = 'sawtooth';
+        const base = 300 + Math.random() * 250;
+        o.frequency.setValueAtTime(base, st); o.frequency.linearRampToValueAtTime(base * 1.6, st + 0.35);
+        const of = c.createBiquadFilter(); of.type = 'lowpass'; of.frequency.value = 1200;
+        og.gain.setValueAtTime(0.0001, st); og.gain.exponentialRampToValueAtTime(0.03, st + 0.1);
+        og.gain.exponentialRampToValueAtTime(0.0001, st + 0.5);
+        o.connect(of); of.connect(og); og.connect(c.destination); o.start(st); o.stop(st + 0.55);
+      }
+    },
+    groan(at = 0) {
+      const c = ac(), t = c.currentTime + at;
+      const o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+      o.type = 'sawtooth'; o.frequency.setValueAtTime(240, t); o.frequency.exponentialRampToValueAtTime(110, t + 0.8);
+      f.type = 'lowpass'; f.frequency.value = 500;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.1);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.9);
+      o.connect(f); f.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 1);
+    },
+    fanfare(at = 0) {
+      const c = ac(), t = c.currentTime + at;
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'triangle'; o.frequency.value = f;
+        const st = t + i * 0.14;
+        g.gain.setValueAtTime(0.0001, st); g.gain.exponentialRampToValueAtTime(0.2, st + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, st + (i === 3 ? 0.9 : 0.25));
+        o.connect(g); g.connect(c.destination); o.start(st); o.stop(st + 1);
+      });
+    },
+  };
+
+  /* ---------- Commentary (English voice) ---------- */
+  let voice = null;
+  function pickVoice() {
+    const vs = speechSynthesis.getVoices();
+    voice = vs.find(v => v.lang === 'en-GB' && /male|george|ryan|daniel|arthur/i.test(v.name))
+         || vs.find(v => v.lang === 'en-GB')
+         || vs.find(v => /^en/i.test(v.lang)) || null;
+  }
+  if ('speechSynthesis' in window) {
+    pickVoice();
+    speechSynthesis.onvoiceschanged = pickVoice;
+  }
+  function commentate(text, delayMs = 0) {
+    if (!state.voice || !('speechSynthesis' in window)) return;
+    setTimeout(() => {
+      const u = new SpeechSynthesisUtterance(text);
+      if (voice) u.voice = voice;
+      u.lang = 'en-GB'; u.rate = 1.08; u.pitch = 1.05;
+      speechSynthesis.speak(u);
+    }, delayMs);
+  }
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+  function commentaryLine(subject, n, total) {
+    const name = state.name;
+    const sname = subject.name;
+    const generic = [
+      `GOAL! ${name} smashes in another ${sname} session. That's ${n} for ${sname} and ${total} for the season!`,
+      `What a finish from ${name}! ${sname} is in the back of the net! ${total} goals this season!`,
+      `${name} picks it up, drives forward, and scores! Another ${sname} session done!`,
+      `Oh, you beauty! ${name} buries it! ${sname} goal number ${n}!`,
+      `Top corner! The keeper had no chance. ${name} is flying in ${sname}!`,
+      `Blue is the colour, revision is the game! ${name} scores again! That's ${total}!`,
+    ];
+    const special = {
+      spanish: [
+        `GOLAZO! ${name} scores in Spanish! Muy bien! That's ${n} Spanish goals!`,
+        `Olé! A Spanish masterclass from ${name}! Goal number ${n}!`,
+      ],
+      history: [
+        `That is a historic goal! ${name} scores in History, and this one will be in the textbooks!`,
+        `${name} rewrites the history books! History goal number ${n}!`,
+      ],
+      maths: [
+        `${name} calculates the angle perfectly! Maths goal number ${n}! The numbers add up!`,
+      ],
+      chemistry: [
+        `Pure chemistry on the pitch! ${name} scores in Chemistry! Goal number ${n}!`,
+      ],
+      physics: [
+        `Unstoppable force! ${name} scores in Physics! Goal number ${n}!`,
+      ],
+      biology: [
+        `It's in his DNA! ${name} scores in Biology! Goal number ${n}!`,
+      ],
+      englit: [
+        `Poetry in motion from ${name}! English Literature goal number ${n}!`,
+      ],
+      englang: [
+        `Lost for words! ${name} scores in English Language! That's ${n}!`,
+      ],
+    };
+    const pool = special[subject.id] ? [...special[subject.id], ...special[subject.id], ...generic] : generic;
+    return pick(pool);
+  }
+
+  /* ---------- Celebration ---------- */
+  function confetti(count = 80) {
+    const colours = ['#0a3ea8', '#f2c230', '#ffffff', '#1f63e0'];
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('div');
+      el.className = 'confetti';
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.background = colours[i % colours.length];
+      el.style.animationDuration = (2 + Math.random() * 2.5) + 's';
+      el.style.animationDelay = (0.6 + Math.random() * 0.8) + 's';
+      el.style.transform = `rotate(${Math.random()*360}deg)`;
+      (document.querySelector('dialog[open]') || document.body).appendChild(el);
+      setTimeout(() => el.remove(), 6000);
+    }
+  }
+  function celebrate(subject, n, total, trophies) {
+    const ov = $('overlay'), ball = $('ball'), net = $('net'), txt = $('goalText'), sub = $('goalSub'), ms = $('milestoneMsg');
+    [ball, net, txt, sub, ms].forEach(el => el.classList.remove('shoot','ripple','pop','show'));
+    void ov.offsetWidth; // restart animations
+    ov.classList.add('show');
+    const wrap = $('wrap');
+    setTimeout(() => {
+      wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake');
+      const card = document.querySelector(`#squad .card[data-id="${subject.id}"]`);
+      if (card) card.classList.add('scored');
+    }, 700);
+    ball.classList.add('shoot');
+    setTimeout(() => net.classList.add('ripple'), 700);
+    txt.classList.add('pop');
+    sub.textContent = `${subject.name} – goal #${n} • ${total} this season`;
+    sub.classList.add('show');
+    if (trophies.length) {
+      ms.textContent = '🏆 ' + trophies.map(t => t.name).join(' • ') + ' unlocked!';
+      ms.classList.add('show');
+    } else ms.textContent = '';
+    $('msTrophy').classList.remove('show'); void ov.offsetWidth;
+    $('msTrophy').classList.toggle('show', trophies.length > 0);
+    confetti(trophies.length ? 160 : 80);
+
+    if (state.sound) {
+      audio.kick(0);
+      audio.net(0.72);
+      audio.crowd(0.6, trophies.length ? 6 : 4, trophies.length > 0);
+      if (trophies.length) audio.fanfare(1.6);
+    }
+    let line = commentaryLine(subject, n, total);
+    if (trophies.length) line += ' ' + trophies.map(t => t.line).join(' ');
+    commentate(line, 900);
+  }
+  function closeOverlay() { $('overlay').classList.remove('show'); }
+  $('overlay').addEventListener('click', closeOverlay);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeOverlay(); });
+
+  /* ---------- Penalty shootout quiz ---------- */
+  const BANK = window.BANK || {};
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const soDlg = $('shootout');
+  let so = null;
+
+  $('soSubjects').innerHTML = [...Object.entries(BANK).map(([k, v]) => [k, `${v.icon} ${v.name}`]), ['mixed', '🎲 Mixed']]
+    .map(([k, label], i) => `<button class="so-pick" style="--i:${i}" data-so="${k}">${label}</button>`).join('');
+  $('soSubjects').addEventListener('click', e => {
+    const b = e.target.closest('[data-so]'); if (b) startShootout(b.dataset.so);
+  });
+  $('soClose').addEventListener('click', () => soDlg.close());
+
+  function startShootout(key) {
+    const pool = key === 'mixed' ? Object.values(BANK).flatMap(s => s.q) : BANK[key].q;
+    so = { key, qs: shuffle([...pool]).slice(0, 5), i: 0, res: [] };
+    $('soTitle').textContent = `🥅 ${key === 'mixed' ? 'Mixed' : BANK[key].name} Shootout`;
+    if (!soDlg.open) soDlg.showModal();
+    if (state.sound) audio.whistle();
+    showPenalty();
+  }
+  const soDots = () => Array.from({ length: 5 }, (_, i) => so.res[i] === undefined ? '⚪' : so.res[i] ? '⚽' : '❌').join(' ');
+  function showPenalty() {
+    const [, q, correct, ...rest] = so.qs[so.i]; const wrong = rest.slice(0, 3);
+    so.correct = correct; so.opts = shuffle([correct, ...wrong]); so.locked = false;
+    $('soBody').innerHTML = `
+      <div class="so-dots" id="soDots">${soDots()}</div>
+      <p class="so-q">Penalty ${so.i + 1} of 5: ${esc(q)}</p>
+      <div class="so-goal">${so.opts.map((o, i) => `<button class="so-opt" data-opt="${i}">${esc(o)}</button>`).join('')}</div>
+      <div class="so-feedback" id="soFeedback"></div>
+      <div class="so-actions" id="soActions"></div>`;
+  }
+  $('soBody').addEventListener('click', e => {
+    const opt = e.target.closest('[data-opt]');
+    if (opt && so && !so.locked) return answerPenalty(opt);
+    if (e.target.matches('[data-next]')) { so.i++; so.i < 5 ? showPenalty() : showResult(); }
+    if (e.target.matches('[data-again]')) startShootout(so.key);
+    if (e.target.matches('[data-done]')) soDlg.close();
+  });
+  function answerPenalty(btn) {
+    so.locked = true;
+    const chosen = so.opts[+btn.dataset.opt];
+    const ok = chosen === so.correct;
+    so.res.push(ok);
+    document.querySelectorAll('.so-opt').forEach(b => {
+      b.disabled = true;
+      if (so.opts[+b.dataset.opt] === so.correct) b.classList.add('right');
+    });
+    if (!ok) btn.classList.add('wrong');
+    const fb = $('soFeedback');
+    fb.textContent = ok ? 'GOAL!' : 'SAVED!';
+    fb.className = 'so-feedback ' + (ok ? 'good' : 'bad');
+    $('soDots').textContent = soDots();
+    if (state.sound) {
+      audio.kick();
+      if (ok) { audio.net(0.15); audio.crowd(0.1, 2); } else audio.groan(0.15);
+    }
+    commentate(ok
+      ? pick(['He scores!', 'Back of the net!', 'Cool as you like!', 'Sends the keeper the wrong way!'])
+      : pick(['Saved by the keeper!', 'Oh, off the post!', 'Unlucky! The keeper guessed right.']), 300);
+    $('soActions').innerHTML = `<button class="btn primary" data-next>${so.i < 4 ? 'Next penalty ➜' : 'Full-time result ➜'}</button>`;
+  }
+  function showResult() {
+    const n = so.res.filter(Boolean).length;
+    const won = n >= 3;
+    const s = state.shootouts;
+    s.played++; s.taken += 5; s.scored += n;
+    if (won) s.won++;
+    if (n === 5) s.perfect++;
+    const fresh = checkTrophies();
+    save(); render();
+    const verdict = n === 5 ? 'Perfect! Five out of five!' : won ? `${state.name} wins the shootout!` : 'The keeper wins this one. Go again!';
+    $('soBody').innerHTML = `
+      <div class="so-result">
+        <div class="so-dots" style="justify-content:center">${soDots()}</div>
+        <div class="big">${n} / 5</div>
+        <p style="font-size:1.2rem;font-weight:700">${esc(verdict)}</p>
+        ${fresh.length ? `<p style="color:var(--gold);font-weight:800">🏆 ${fresh.map(t => esc(t.name)).join(' • ')} unlocked!</p>` : ''}
+        <div class="so-actions">
+          <button class="btn primary" data-again>Play again</button>
+          <button class="btn ghost" data-done>Back to the squad</button>
+        </div>
+      </div>`;
+    if (won) {
+      confetti(n === 5 ? 160 : 70);
+      if (state.sound) { audio.crowd(0, n === 5 ? 5 : 3, n === 5); if (n === 5) audio.fanfare(0.4); }
+    } else if (state.sound) audio.whistle();
+    commentate(`${n} out of 5. ${verdict} ${fresh.map(t => t.line).join(' ')}`, 400);
+  }
+
+  /* ---------- Mock exams ---------- */
+  const mockDlg = $('mock');
+  let mk = null;
+  function gradeFor(p) { return p >= 90 ? 9 : p >= 80 ? 8 : p >= 70 ? 7 : p >= 60 ? 6 : p >= 50 ? 5 : p >= 40 ? 4 : p >= 30 ? 3 : p >= 20 ? 2 : p >= 10 ? 1 : 'U'; }
+  $('mockSubjects').innerHTML = Object.entries(BANK)
+    .map(([k, v], i) => `<button class="so-pick" style="--i:${i}" data-mock="${k}">${v.icon} ${esc(v.name)}</button>`).join('');
+  $('mockSubjects').addEventListener('click', e => {
+    const b = e.target.closest('[data-mock]'); if (b) startMock(b.dataset.mock);
+  });
+  function startMock(key) {
+    const n = +$('mockLen').value;
+    const qs = shuffle([...BANK[key].q]).slice(0, n).map(q => ({ q, opts: shuffle(q.slice(2, 6)), pick: null, flag: false }));
+    if (mk) clearInterval(mk.timer);
+    mk = { key, qs, i: 0, left: qs.length * 60, total: qs.length * 60, done: false };
+    $('mockTitle').textContent = `📝 ${BANK[key].name} mock`;
+    if (!mockDlg.open) mockDlg.showModal();
+    if (state.sound) audio.whistle();
+    mk.timer = setInterval(() => { mk.left--; drawTimer(); if (mk.left <= 0) submitMock(true); }, 1000);
+    drawTimer(); drawMock();
+  }
+  function drawTimer() {
+    const t = $('mockTimer');
+    t.textContent = `⏱ ${Math.floor(mk.left / 60)}:${String(mk.left % 60).padStart(2, '0')}`;
+    t.classList.toggle('low', mk.left <= 60 && !mk.done);
+  }
+  function drawMock() {
+    const it = mk.qs[mk.i], last = mk.i === mk.qs.length - 1;
+    $('mockBody').innerHTML = `
+      <div class="mk-nav">${mk.qs.map((x, i) => `<button class="mk-n ${i === mk.i ? 'cur' : ''} ${x.pick !== null ? 'ans' : ''} ${x.flag ? 'flag' : ''}" data-go="${i}">${i + 1}</button>`).join('')}</div>
+      <div class="mk-topic">${esc(it.q[0])} • Question ${mk.i + 1} of ${mk.qs.length} • 1 mark</div>
+      <p class="mk-q">${esc(it.q[1])}</p>
+      <div class="mk-opts">${it.opts.map((o, i) => `<button class="mk-opt ${it.pick === i ? 'sel' : ''}" data-pick="${i}"><b>${'ABCD'[i]}</b>${esc(o)}</button>`).join('')}</div>
+      <div class="mk-actions">
+        <button class="btn ghost" data-prev ${mk.i === 0 ? 'disabled' : ''}>← Back</button>
+        <button class="btn ghost" data-flag>${it.flag ? '🚩 Flagged' : '🏳️ Flag for review'}</button>
+        <button class="btn primary" data-nextq ${last ? 'disabled' : ''}>Next →</button>
+        <button class="btn gold" data-submit>Hand in paper</button>
+      </div>`;
+  }
+  $('mockBody').addEventListener('click', e => {
+    if (!mk) return;
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.another !== undefined) return startMock(mk.key);
+    if (t.dataset.closemock !== undefined) return mockDlg.close();
+    if (mk.done) return;
+    const it = mk.qs[mk.i];
+    if (t.dataset.go !== undefined) mk.i = +t.dataset.go;
+    else if (t.dataset.pick !== undefined) it.pick = it.pick === +t.dataset.pick ? null : +t.dataset.pick;
+    else if (t.dataset.prev !== undefined) mk.i = Math.max(0, mk.i - 1);
+    else if (t.dataset.nextq !== undefined) mk.i = Math.min(mk.qs.length - 1, mk.i + 1);
+    else if (t.dataset.flag !== undefined) it.flag = !it.flag;
+    else if (t.dataset.submit !== undefined) return submitMock(false);
+    drawMock();
+  });
+  function quitMock() {
+    if (mk && !mk.done && !confirm('Abandon this mock? It will not be marked.')) return;
+    if (mk) clearInterval(mk.timer);
+    mockDlg.close();
+  }
+  $('mockClose').addEventListener('click', quitMock);
+  mockDlg.addEventListener('cancel', e => { e.preventDefault(); quitMock(); });
+
+  function submitMock(auto) {
+    if (!auto) {
+      const un = mk.qs.filter(x => x.pick === null).length;
+      if (un && !confirm(`${un} question${un > 1 ? 's are' : ' is'} unanswered. Hand in anyway?`)) return;
+    }
+    clearInterval(mk.timer);
+    mk.done = true; drawTimer();
+    const total = mk.qs.length;
+    const isRight = x => x.pick !== null && x.opts[x.pick] === x.q[2];
+    const score = mk.qs.filter(isRight).length;
+    const pct = Math.round(score / total * 100), grade = gradeFor(pct), secs = mk.total - Math.max(0, mk.left);
+    state.mocks.push({ key: mk.key, score, total, pct, grade, secs, ts: Date.now() });
+    const subj = subjectById(BANK[mk.key].subjectId);
+    if (subj) state.sessions.push({ subjectId: subj.id, mins: Math.max(1, Math.round(secs / 60)), note: `Mock exam: ${score}/${total} (grade ${grade} form)`, ts: Date.now() });
+    const fresh = checkTrophies();
+    save(); render();
+
+    const topics = {};
+    mk.qs.forEach(x => { const t = topics[x.q[0]] || (topics[x.q[0]] = { r: 0, n: 0 }); t.n++; if (isRight(x)) t.r++; });
+    const weak = Object.entries(topics).filter(([, t]) => t.r / t.n < 0.6).map(([name]) => name);
+    $('mockBody').innerHTML = `
+      <div class="mk-score">
+        ${auto ? '<p><b>⏱ Time is up! Pens down.</b></p>' : ''}
+        <div class="big">${score} / ${total}</div>
+        <div class="mk-grade">${pct}% • Grade ${grade} form</div>
+        <div class="mk-note">Time used: ${Math.floor(secs / 60)} min ${secs % 60} s. The grade is a rough form guide, not a real AQA grade boundary.</div>
+        ${fresh.length ? `<p style="color:#b07d00;font-weight:800">🏆 ${fresh.map(t => esc(t.name)).join(' • ')} unlocked!</p>` : ''}
+        ${subj ? `<p>⚽ Goal scored for ${esc(subj.name)}!</p>` : ''}
+      </div>
+      <div class="mk-topics">
+        <b>Topic breakdown</b>
+        ${Object.entries(topics).map(([name, t]) => `<div class="mk-trow"><span>${esc(name)}</span><div class="bar"><div style="width:${Math.round(t.r / t.n * 100)}%"></div></div><span>${t.r}/${t.n}</span></div>`).join('')}
+        ${weak.length ? `<div class="mk-note" style="font-size:0.9rem">📌 Revise next: <b>${weak.map(esc).join(', ')}</b></div>` : '<div class="mk-note" style="font-size:0.9rem">💪 No weak topics in this paper.</div>'}
+      </div>
+      <div class="mk-review">
+        <b>Review your answers</b>
+        ${mk.qs.map((x, i) => { const ok = isRight(x); return `
+          <details ${ok ? '' : 'open'}>
+            <summary class="${ok ? 'ok' : 'no'}">${ok ? '✔' : '✘'} Q${i + 1}. ${esc(x.q[1])}</summary>
+            <p>Your answer: <b>${x.pick === null ? 'not answered' : esc(x.opts[x.pick])}</b></p>
+            ${ok ? '' : `<p>Correct answer: <b>${esc(x.q[2])}</b></p>`}
+            <p>💡 ${esc(x.q[6])}</p>
+          </details>`; }).join('')}
+      </div>
+      <div class="mk-actions" style="justify-content:center">
+        <button class="btn primary" data-another>Sit another ${esc(BANK[mk.key].name)} mock</button>
+        <button class="btn ghost" data-closemock>Back to the squad</button>
+      </div>`;
+    mockDlg.scrollTop = 0;
+    if (pct >= 50) confetti(pct >= 80 ? 160 : 70);
+    if (state.sound) {
+      audio.whistle();
+      if (pct >= 50) audio.crowd(0.5, pct >= 80 ? 5 : 3, pct >= 80);
+      if (pct >= 80) audio.fanfare(0.9);
+    }
+    const verdict = pct >= 90 ? 'An outstanding performance!' : pct >= 70 ? 'A very strong showing!' : pct >= 50 ? 'A solid result, with more to come.' : 'A tough match, but that is what training is for.';
+    commentate(`Full time! ${score} out of ${total}. Grade ${grade} form. ${verdict} ${fresh.map(t => t.line).join(' ')}`, 500);
+  }
+
+  /* ---------- Actions ---------- */
+  function logSession(subjectId, mins, note) {
+    const subject = subjectById(subjectId);
+    if (!subject) return;
+    state.sessions.push({ subjectId, mins, note: note || '', ts: Date.now() });
+    const fresh = checkTrophies();
+    save(); render();
+    celebrate(subject, goalsFor(subjectId), state.sessions.length, fresh);
+  }
+
+  $('squad').addEventListener('click', e => {
+    const card = e.target.closest('.card'); if (!card) return;
+    const id = card.dataset.id;
+    if (e.target.matches('[data-goal]')) {
+      const mins = parseInt(card.querySelector('[data-mins]').value, 10);
+      const note = card.querySelector('[data-note]').value.trim();
+      logSession(id, mins, note);
+    } else if (e.target.matches('[data-remove]')) {
+      const s = subjectById(id);
+      const g = goalsFor(id);
+      if (confirm(`Remove ${s.name}?${g ? ` Its ${g} goal(s) stay in your season total.` : ''}`)) {
+        state.subjects = state.subjects.filter(x => x.id !== id);
+        save(); render();
+      }
+    }
+  });
+  $('squad').addEventListener('change', e => {
+    const card = e.target.closest('.card'); if (!card) return;
+    const s = subjectById(card.dataset.id);
+    const f = e.target.dataset.field;
+    if (f === 'name') s.name = e.target.value.trim() || s.name;
+    else if (f === 'mock' || f === 'target') s[f] = parseInt(e.target.value, 10);
+    else return;
+    save(); render();
+  });
+  $('addSubject').addEventListener('click', () => {
+    const name = prompt('Subject name?');
+    if (!name || !name.trim()) return;
+    state.subjects.push({ id: 's' + Date.now(), name: name.trim(), mock: 6, target: 7 });
+    save(); render();
+  });
+
+  $('soundBtn').addEventListener('click', () => {
+    state.sound = !state.sound; save(); render();
+    if (state.sound) audio.whistle();
+  });
+  $('voiceBtn').addEventListener('click', () => {
+    state.voice = !state.voice; save(); render();
+    if (state.voice) commentate(`Commentary is on. Come on ${state.name}!`);
+    else if ('speechSynthesis' in window) speechSynthesis.cancel();
+  });
+
+  const dlg = $('settings');
+  $('settingsBtn').addEventListener('click', () => {
+    $('setBanner').value = state.banner;
+    $('setDate').value = state.examDate;
+    $('setName').value = state.name;
+    dlg.showModal();
+  });
+  $('closeSettings').addEventListener('click', () => dlg.close());
+  $('saveSettings').addEventListener('click', () => {
+    state.banner = $('setBanner').value.trim() || state.banner;
+    state.examDate = $('setDate').value || state.examDate;
+    state.name = $('setName').value.trim() || state.name;
+    save(); render(); tick(); dlg.close();
+  });
+  $('resetBtn').addEventListener('click', () => {
+    if (!confirm('Reset the whole season? All goals and trophies will be cleared. (Export a backup first if you want to keep them.)')) return;
+    const keep = { name: state.name, banner: state.banner, examDate: state.examDate, subjects: state.subjects, sound: state.sound, voice: state.voice };
+    state = Object.assign(defaultState(), keep, { sessions: [], trophies: [] });
+    save(); render(); dlg.close();
+  });
+  $('exportBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `tom-revision-backup-${new Date().toISOString().slice(0,10)}.json`;
+    a.click(); URL.revokeObjectURL(a.href);
+  });
+  $('importBtn').addEventListener('click', () => $('importFile').click());
+  $('importFile').addEventListener('change', async e => {
+    const file = e.target.files[0]; if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (!Array.isArray(data.sessions) || !Array.isArray(data.subjects)) throw new Error('bad file');
+      state = Object.assign(defaultState(), data);
+      save(); render(); tick(); dlg.close();
+      alert('Backup restored!');
+    } catch { alert('That file doesn’t look like a revision backup.'); }
+    e.target.value = '';
+  });
+
+  // Unlock audio on first interaction (browser autoplay rules)
+  document.addEventListener('pointerdown', () => { try { ac(); } catch {} }, { once: true });
+
+  load(); render(); tick();
+  setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
